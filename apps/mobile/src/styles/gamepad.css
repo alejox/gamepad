@@ -25,6 +25,15 @@
   filter: brightness(0.7);
 }
 
+/*
+ * Layout overrides (domain/layout.ts) arrive as inline `translate` / `scale`.
+ * A hidden control keeps its box so its neighbours do not move.
+ */
+.layout-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .side {
   display: grid;
   grid-template-rows: auto 1fr;

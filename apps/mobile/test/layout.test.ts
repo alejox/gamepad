@@ -6,6 +6,7 @@ import {
   LAYOUT_VERSION,
   type SkinLayouts,
   canHide,
+  layoutStyle,
   parseLayouts,
   resetControlLayout,
   resetSkinLayout,
@@ -151,5 +152,18 @@ describe("layouts in stored settings", () => {
   it("keeps valid settings when the layouts are corrupt", () => {
     const stored = { skin: "neon", layoutVersion: LAYOUT_VERSION, layouts: "broken" };
     expect(parseStoredSettings(JSON.stringify(stored))).toMatchObject({ skin: "neon", layouts: {} });
+  });
+});
+
+describe("layoutStyle", () => {
+  it("adds nothing for a control at its default place and size", () => {
+    expect(layoutStyle(DEFAULT_CONTROL_LAYOUT)).toEqual({});
+    expect(layoutStyle({ ...DEFAULT_CONTROL_LAYOUT, hidden: true })).toEqual({});
+  });
+
+  it("translates in vmin and scales, independently", () => {
+    expect(layoutStyle({ dx: 0.1, dy: -0.05, scale: 1, hidden: false })).toEqual({ translate: "10vmin -5vmin" });
+    expect(layoutStyle({ dx: 0, dy: 0, scale: 1.2, hidden: false })).toEqual({ scale: "1.2" });
+    expect(layoutStyle({ dx: 0.3333, dy: 0, scale: 0.5, hidden: false })).toEqual({ translate: "33.33vmin 0vmin", scale: "0.5" });
   });
 });

@@ -193,3 +193,17 @@ export function parseLayouts(value: unknown): SkinLayouts {
   }
   return layouts;
 }
+
+const toVmin = (fraction: number): string => `${Math.round(fraction * 1e4) / 100}vmin`;
+
+/**
+ * Inline style for a control. Uses the individual `translate` / `scale`
+ * properties, which compose with whatever `transform` a skin already applies
+ * (pressed states, clip shapes), so an untouched control gets no style at all.
+ */
+export function layoutStyle(layout: ControlLayout): { translate?: string; scale?: string } {
+  const style: { translate?: string; scale?: string } = {};
+  if (layout.dx !== 0 || layout.dy !== 0) style.translate = `${toVmin(layout.dx)} ${toVmin(layout.dy)}`;
+  if (layout.scale !== 1) style.scale = String(layout.scale);
+  return style;
+}
