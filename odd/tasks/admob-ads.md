@@ -45,15 +45,21 @@ Out:
 
 ## Tasks
 
-- [ ] A1 Placement domain + ads adapter + consent + wiring in the app,
-      test-first for the placement rule.
-- [ ] A2 Android config: plugin install, manifest, gradle ids, version bump,
-      env example, gitignore.
-- [ ] A3 Docs: privacy policy, Play listing and data safety, README.
-- [ ] A4 Checks and signed AAB.
+- [x] A1 Placement domain + ads adapter + consent + wiring in the app,
+      test-first for the placement rule. Commit `980a1c2`.
+- [x] A2 Android config: plugin install, manifest, gradle ids, version bump,
+      env example, gitignore. Commit `a19818a` (committed before A1 so every
+      commit builds: the adapter imports the plugin).
+- [x] A3 Docs: privacy policy, Play listing and data safety, README.
+      Commit `192c9a1`.
+- [ ] A4 Checks and signed AAB. Checks done (below); the signed
+      `bundleRelease` is built by the parent and is still pending.
 
 Route: delegated writer (multi-file, non-trivial). Forecast ~350 authored
-lines; delivery strategy ask-on-risk.
+lines; delivery strategy ask-on-risk. Actual: about 660 authored changed
+lines over the three commits (lockfile excluded), above the ~400 heuristic
+because the docs rewrite (privacy policy, data safety, AdMob setup) alone is
+about 180 lines; nothing was trimmed to fit.
 
 ## Acceptance criteria
 
@@ -64,7 +70,83 @@ lines; delivery strategy ask-on-risk.
 
 ## Progress / Evidence
 
-(updated per task)
+### Decisions taken while implementing
+
+- Plugin `@capacitor-community/admob@8.5.1`. It declares `@capacitor/core
+  ^8.0.0` under `dependencies` (it has no `peerDependencies`); 9.0.0 declares
+  the peer `@capacitor/core >=9.0.0`. The API was read from the installed
+  type definitions and `docs/*.md` of the package.
+- Test ids, verified on Google's pages on 2026-12-03:
+  - app id `ca-app-pub-3940256099942544~3347511713`
+    (https://developers.google.com/admob/android/quick-start)
+  - adaptive banner `ca-app-pub-3940256099942544/9214589741`
+    (https://developers.google.com/admob/android/test-ads#demo_ad_units)
+- Test ads are requested when the banner id is unset or is the test id, in
+  Vite dev mode, or when `VITE_ADMOB_TEST_ADS=true`. The web bundle cannot
+  see the Gradle build type, so a debug APK built from a production web
+  bundle with real ids serves real ads unless that variable is set.
+- The consent form is only shown while a banner screen is visible; if the pad
+  opened meanwhile, startup is retried on the next banner screen. A failed
+  start (offline) is retried the same way, never in a loop.
+- The banner is hidden (not destroyed) on the pad and editor and resumed
+  afterwards; if hiding fails it is removed.
+- `resolveAdConfig`, `bannerInset` and the adapter's off-device no-op were
+  added to the tested surface in addition to the placement rule.
+
+### Test-first evidence (A1)
+
+RED, `npm test -w @gamepad/mobile` before `src/domain/ads.ts` existed:
+
+```
+ FAIL  test/ads.test.ts [ test/ads.test.ts ]
+Error: Cannot find module '../src/domain/ads.js' imported from .../apps/mobile/test/ads.test.ts
+ Test Files  1 failed | 9 passed (10)
+      Tests  115 passed (115)
+```
+
+GREEN after implementing the domain module, then with the adapter test:
+
+```
+ Test Files  10 passed (10)
+      Tests  128 passed (128)
+ Test Files  10 passed (10)
+      Tests  129 passed (129)
+```
+
+Exceptions: the composable (`useAds.ts`), the CSS inset, the Settings button
+and the Gradle/manifest wiring have no runnable RED in this repo (no DOM or
+device test harness); they were checked by typecheck, build and the native
+build only.
+
+### Checks (A4), run from the repo root after the last source commit
+
+- `npm run typecheck`: exit 0.
+- `npm test`: exit 0; 58 + 129 + 267 tests passed in the three workspaces.
+- `npm run build`: exit 0.
+- `cd apps/mobile && npx cap sync android`: finished, 4 plugins found
+  including `@capacitor-community/admob@8.5.1`.
+- `./gradlew assembleDebug` (JDK 21): BUILD SUCCESSFUL. The merged debug
+  manifest contains `com.google.android.gms.ads.APPLICATION_ID` =
+  the test app id and the `AD_ID` permission.
+- `./gradlew :app:processReleaseMainManifest --dry-run` printed the
+  "release build uses the AdMob TEST app id" warning.
+
+### Not verified
+
+- Nothing was run on a device or emulator: app launch, test banner display,
+  the reserved bottom space, the banner next to the soft keyboard on the
+  Connect screen, the consent form and the Privacy options form.
+- Real ads and real ids (no `.env.local` exists); the `.env.local` parsing
+  in Gradle was only exercised through its fallback path.
+- Signed `bundleRelease` (parent).
+- The AdMob console menu names in `docs/store/play-listing.md` section 6 and
+  the Play data safety answers are written from Google's public guidance and
+  must be confirmed by the owner in the consoles.
+
+### Next step
+
+Parent builds the signed bundle; the owner creates the AdMob account, fills
+`apps/mobile/.env.local`, publishes a GDPR message and tests on a device.
 
 - Engram mirror `odd/admob-ads/tasks`: PENDING (Engram writes fail in this
   session: host session already ended).
