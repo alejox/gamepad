@@ -252,6 +252,23 @@ Notes:
   and cleartext is enabled, so the app can open plain `ws://<lan-ip>:7531`.
 - The activity is locked to `sensorLandscape`.
 
+### Ads (AdMob)
+
+The Android app shows a Google AdMob banner on the Connect and Settings
+screens (never on the pad or in the layout editor). In a browser the ads code
+does nothing.
+
+Out of the box the build uses Google's published **test** ids, so only test
+ads appear. To use real ids, copy `apps/mobile/.env.example` to
+`apps/mobile/.env.local` (git-ignored) and set `VITE_ADMOB_APP_ID` and
+`VITE_ADMOB_BANNER_ID`, then rebuild the web bundle and the Android app: Vite
+reads the banner id and `android/app/build.gradle` writes the app id into the
+manifest. `npm run dev` always requests test ads, and
+`VITE_ADMOB_TEST_ADS=true` forces them in any build. A release build that
+still uses the test app id prints a Gradle warning. See
+[docs/store/play-listing.md](docs/store/play-listing.md) for the AdMob
+account setup.
+
 ## Protocol v1 (JSON over WebSocket)
 
 Client → server:

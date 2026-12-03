@@ -1,7 +1,7 @@
 # Google Play listing and release guide
 
-Package: `com.alejox.gamepad` (permanent once published). Version 1.0.0
-(versionCode 1). Every later upload needs a higher `versionCode` in
+Package: `com.alejox.gamepad` (permanent once published). Version 1.1.0
+(versionCode 2). Every later upload needs a higher `versionCode` in
 `apps/mobile/android/app/build.gradle`.
 
 ## 1. Create the upload key (once)
@@ -29,12 +29,15 @@ cd android && JAVA_HOME=/opt/homebrew/opt/openjdk@21 ./gradlew bundleRelease
 
 Without `keystore.properties` the bundle is built unsigned and Play rejects it.
 
+The build prints a warning when it still uses Google's test AdMob app id; set
+the real ids first (see "AdMob setup" below).
+
 ## 3. Play Console steps
 
 1. Create app → name "Gamepad for PC", default language, App, Free.
 2. Accept Play App Signing (Google keeps the app signing key; the key above
    is only the upload key).
-3. Fill in "App content": privacy policy URL, ads (No), app access (all
+3. Fill in "App content": privacy policy URL, ads (**Yes, contains ads**), app access (all
    functionality available without login; explain that the free host program
    is required), content rating questionnaire, target audience (13+), data
    safety (below).
@@ -46,11 +49,36 @@ Without `keystore.properties` the bundle is built unsigned and Play rejects it.
 
 ## 4. Data safety form
 
-- Does the app collect or share user data? **No.** Nothing leaves the user's
-  local network and nothing reaches the developer.
-- Is all data encrypted in transit? Not applicable when no data is collected;
-  if the form asks, answer that the local connection is not encrypted.
-- Account creation: none. Data deletion request: not applicable.
+The app itself collects nothing: controller input, device name, PIN and
+settings never leave the local network. The answers below exist only because
+of the Google Mobile Ads SDK (AdMob).
+
+- Does the app collect or share user data? **Yes** (through the ads SDK).
+- Is all data encrypted in transit? **Yes** for the declared data (the SDK
+  uses TLS). The local controller connection is unencrypted but carries none
+  of the declared data types.
+- Account creation: none. Data deletion: no account data exists; users can
+  reset or delete their advertising ID in Android settings.
+
+Data types to declare, each as collected **and** shared, not optional, for
+the purposes "Advertising or marketing", "Analytics" and "Fraud prevention,
+security and compliance":
+
+| Play category | Data type | Why |
+| --- | --- | --- |
+| Device or other IDs | Device or other IDs | Android advertising ID, app set ID |
+| App activity | App interactions | App launches, taps, ad interactions |
+| App info and performance | Diagnostics (and Crash logs if offered) | Launch time, hang rate, energy use, crash logs |
+| Location | Approximate location | The IP address may be used to estimate general location |
+
+The owner must confirm every answer against Google's own guidance before
+submitting, because the list changes with SDK versions: "Prepare for Google
+Play's data disclosure requirements" for the Google Mobile Ads SDK,
+https://developers.google.com/admob/android/privacy/play-data-disclosure
+
+Also in "App content": declare the **Advertising ID** as used, with the
+reason "Advertising or marketing" (the manifest includes the
+`com.google.android.gms.permission.AD_ID` permission).
 
 ## 5. Store listing texts
 
@@ -85,8 +113,11 @@ Features
 • Vibration feedback and latency indicator.
 
 Privacy
-• No account, no ads, no tracking. The app only talks to your own computer
-  on your local network.
+• No account. Your controller input only goes to your own computer on your
+  local network.
+• The app is free and shows banner ads (Google AdMob) on its Connect and
+  Settings screens, never on the controller. You can review your ad choices
+  in Settings → Privacy options.
 
 Note: the connection is local and unencrypted; use it on networks you trust.
 
@@ -119,19 +150,52 @@ Funciones
 • Vibración e indicador de latencia.
 
 Privacidad
-• Sin cuenta, sin anuncios, sin rastreo. La app solo se comunica con tu
-  propia computadora en tu red local.
+• Sin cuenta. Las pulsaciones del control solo se envían a tu propia
+  computadora en tu red local.
+• La app es gratuita y muestra anuncios de tipo banner (Google AdMob) en las
+  pantallas de conexión y de ajustes, nunca en el control. Puedes revisar tus
+  preferencias de anuncios en Ajustes → Opciones de privacidad.
 
 Nota: la conexión es local y sin cifrar; úsala en redes de confianza.
 
-## 6. Graphics checklist
+## 6. AdMob setup
+
+The repository ships with Google's test ids, which only show test ads and
+earn nothing. Before publishing:
+
+1. Create an AdMob account at https://admob.google.com (the owner does this;
+   it needs payment and tax details).
+2. Add an app: platform Android. Before the first Play release choose "not
+   listed on a supported app store yet".
+3. Create one **Banner** ad unit.
+4. Copy `apps/mobile/.env.example` to `apps/mobile/.env.local` (git-ignored)
+   and set `VITE_ADMOB_APP_ID` (the id with `~`) and `VITE_ADMOB_BANNER_ID`
+   (the id with `/`). Then rebuild the web bundle and the Android bundle
+   (section 2) so both pick the ids up.
+5. In AdMob → Privacy & messaging, create and publish a GDPR ("European
+   regulations") message for the app, with the privacy policy URL. Without a
+   published message the consent form and the in-app "Privacy options" entry
+   have nothing to show.
+6. After the app is live on Play, link it in AdMob (App settings → App
+   stores → add `com.alejox.gamepad`). Ad serving is limited until the app is
+   linked and reviewed.
+7. app-ads.txt: publish the line AdMob shows under Apps → app-ads.txt at the
+   root of the developer website set in the Play listing
+   (`https://<developer-site>/app-ads.txt`). The Play listing therefore needs
+   a developer website on a domain you control.
+
+Never tap real ads in your own app. For a build installed on your own device
+set `VITE_ADMOB_TEST_ADS=true` in `.env.local`, or register the device as a
+test device in AdMob.
+
+## 7. Graphics checklist
 
 - App icon 512×512 PNG.
 - Feature graphic 1024×500.
 - At least 2 phone screenshots (landscape, 16:9 or 20:9).
 - Do not use third-party console names or logos in texts or graphics.
 
-## 7. Known review risks
+## 8. Known review risks
 
 - Skins `retro8`, `aurora`, `shapes` and `midnight` resemble commercial
   controllers. The owner decided (2026-12-03) to publish with all skins;
@@ -140,3 +204,6 @@ Nota: la conexión es local y sin cifrar; úsala en redes de confianza.
 - The app needs a companion program: say so in the listing and in the
   "App access" notes for reviewers, with the download link.
 - Cleartext local traffic is declared in the manifest.
+- Ads: the listing, the "Contains ads" declaration, the data safety form and
+  the privacy policy must all agree. Ads are limited to the Connect and
+  Settings screens to avoid accidental taps on the controller.

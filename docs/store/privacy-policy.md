@@ -20,29 +20,73 @@ that you install on your own computer.
 - **Settings.** Your chosen skin, button layout, key mapping and feel settings
   are saved on the phone only.
 
+None of the data above leaves your local network, and none of it is sent to
+the developer or to Google.
+
+## Advertising
+
+The app is free and shows banner ads on its Connect and Settings screens
+through Google AdMob. No ads are shown on the controller screen or in the
+layout editor.
+
+To deliver and measure ads, the Google Mobile Ads SDK inside the app
+collects data automatically and sends it to Google over an encrypted
+connection. According to Google, this may include:
+
+- the Android advertising ID and other device or app identifiers;
+- the IP address, which may be used to estimate your approximate location;
+- how you interact with the app and with ads (for example app launches and
+  taps);
+- diagnostic information such as crash and performance data.
+
+Google and its partners use this data for advertising, analytics and fraud
+prevention, and may use it to show personalised ads. The developer does not
+receive or store this data, other than the aggregated ad statistics Google
+reports in AdMob. See how Google uses data from apps that use its services:
+https://policies.google.com/technologies/partner-sites
+
+### Your choices
+
+- **Consent.** In regions that require it (such as the European Economic
+  Area, the United Kingdom and Switzerland), the app asks for your consent
+  before any ad is requested. You can refuse personalised ads.
+- **Changing your choice.** Open **Settings → Privacy options** in the app at
+  any time to review or change it.
+- **Android ad settings.** In Android **Settings → Privacy → Ads** (or
+  **Google → Ads**) you can reset or delete your advertising ID, which stops
+  ads from being personalised with it.
+
 ## What the app does not do
 
 - It does not create accounts or ask for personal information.
-- It does not send any data to the developer or to any server on the internet.
-- It contains no advertising, analytics or tracking libraries.
-- It does not access your contacts, location, camera, microphone or files.
+- It does not send your controller input, device name, PIN, computer address
+  or settings to the developer or to any server on the internet.
+- It contains no analytics or tracking libraries other than the Google
+  Mobile Ads SDK described above.
+- It does not access your contacts, precise location, camera, microphone or
+  files.
 
 ## Network use
 
-The app talks only to the host program you choose, inside your local network.
-That connection is not encrypted, so use it on networks you trust. The
-"Internet" permission is required by Android for any network connection,
-including local ones.
+The controller connection goes only to the host program you choose, inside
+your local network. That connection is not encrypted, so use it on networks
+you trust. Separately, the app contacts Google's servers over the internet
+to load ads and to check your consent status; the app keeps working as a
+controller when those servers cannot be reached.
 
 ## Deleting your data
 
-Everything the app saves stays on your phone. Uninstalling the app, or
-clearing its storage in Android settings, deletes it.
+Everything the app itself saves stays on your phone. Uninstalling the app, or
+clearing its storage in Android settings, deletes it, including your stored
+ad consent choice. Data collected by Google for advertising is handled under
+Google's policy linked above; you can reset or delete your advertising ID in
+Android settings.
 
 ## Children
 
-The app is not directed at children and collects no personal information from
-anyone.
+The app is not directed at children. The developer collects no personal
+information from anyone; advertising data is collected by Google as described
+above.
 
 ## Changes
 
