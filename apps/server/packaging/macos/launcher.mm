@@ -14,6 +14,8 @@
 namespace {
 volatile sig_atomic_t childProcess = 0;
 std::atomic<int> readyPort(0);
+// Set while the server child is being replaced, so its exit is not treated as a crash.
+std::atomic<bool> restartingServer(false);
 
 std::filesystem::path executablePath() {
   uint32_t size = 0;
@@ -76,12 +78,15 @@ void showErrorDialog(const std::string& log) {
 @property(nonatomic) BOOL quitting;
 @property(nonatomic) BOOL lastPending;
 @property(nonatomic, strong) NSTimer* pollTimer;
+@property(nonatomic) BOOL accessibilityGranted;
+@property(nonatomic, strong) NSTimer* accessibilityTimer;
 @end
 
 @implementation AppDelegate
 
 - (void)applicationDidFinishLaunching:(NSNotification*)notification {
   [self setupStatusItem];
+  [self checkAccessibilityAtLaunch];
   if (![self startServer]) {
     showErrorDialog([self.logPath UTF8String]);
     [NSApp terminate:nil];
@@ -93,6 +98,8 @@ void showErrorDialog(const std::string& log) {
   self.quitting = YES;
   [self.pollTimer invalidate];
   self.pollTimer = nil;
+  [self.accessibilityTimer invalidate];
+  self.accessibilityTimer = nil;
   if (self.serverTask && self.serverTask.isRunning) {
     [self.serverTask terminate];
     [self.serverTask waitUntilExit];
@@ -112,6 +119,60 @@ void showErrorDialog(const std::string& log) {
   NSMenu* menu = [[NSMenu alloc] init];
   menu.delegate = self;
   self.statusItem.menu = menu;
+}
+
+// Keyboard/mouse emulation posts CGEvents from the Node child, which macOS
+// attributes to this app. Without Accessibility permission those events are
+// dropped silently, so the state is checked here and surfaced in the menu.
+- (void)checkAccessibilityAtLaunch {
+  self.accessibilityGranted = AXIsProcessTrusted();
+  appendLog([self.logPath UTF8String],
+            self.accessibilityGranted ? "Accessibility: granted\n" : "Accessibility: not granted\n");
+  if (!self.accessibilityGranted) {
+    // Shows the system dialog once and registers this app in the Accessibility list.
+    NSDictionary* options = @{(__bridge NSString*)kAXTrustedCheckOptionPrompt : @YES};
+    AXIsProcessTrustedWithOptions((__bridge CFDictionaryRef)options);
+  }
+  [self accessibilityDidChange];
+}
+
+- (void)refreshAccessibility {
+  BOOL granted = AXIsProcessTrusted();
+  if (granted == self.accessibilityGranted) return;
+  self.accessibilityGranted = granted;
+  [self accessibilityDidChange];
+  if (granted) {
+    // The child started without the permission: replace it so input emulation
+    // runs in a process created after the grant.
+    appendLog([self.logPath UTF8String], "Accessibility: granted, restarting the server\n");
+    [self restartServer];
+  } else {
+    appendLog([self.logPath UTF8String], "Accessibility: not granted\n");
+  }
+}
+
+// Updates the menu bar hint and polls only while the permission is missing.
+- (void)accessibilityDidChange {
+  NSStatusBarButton* button = self.statusItem.button;
+  NSString* baseTitle = button.image ? @"" : @"🎮";
+  if (self.accessibilityGranted) {
+    button.title = baseTitle;
+    button.toolTip = nil;
+    [self.accessibilityTimer invalidate];
+    self.accessibilityTimer = nil;
+    return;
+  }
+  button.title = [baseTitle stringByAppendingString:@"⚠︎"];
+  button.imagePosition = NSImageLeft;
+  button.toolTip = @"AlejoxGamepad needs Accessibility permission: controls will do nothing";
+  if (!self.accessibilityTimer) {
+    self.accessibilityTimer = [NSTimer scheduledTimerWithTimeInterval:2.0 target:self selector:@selector(refreshAccessibility) userInfo:nil repeats:YES];
+  }
+}
+
+- (void)restartServer {
+  if (!self.serverTask || !self.serverTask.isRunning || restartingServer.exchange(true)) return;
+  [self.serverTask terminate];
 }
 
 - (BOOL)startServer {
@@ -178,6 +239,20 @@ void showErrorDialog(const std::string& log) {
 }
 
 - (void)serverDidExit:(NSTask*)task {
+  if (restartingServer.load()) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+      restartingServer.store(false);
+      if (self.quitting) return;
+      readyPort.store(0);
+      [self.pending setString:@""];
+      self.lastPending = NO;
+      if (![self startServer]) {
+        showErrorDialog([self.logPath UTF8String]);
+        [NSApp terminate:nil];
+      }
+    });
+    return;
+  }
   if (task.terminationStatus != 0) {
     showErrorDialog([self.logPath UTF8String]);
   }
@@ -214,6 +289,13 @@ void showErrorDialog(const std::string& log) {
 
 - (void)menuNeedsUpdate:(NSMenu*)menu {
   [menu removeAllItems];
+
+  [self refreshAccessibility];
+  if (!self.accessibilityGranted) {
+    [menu addItem:[self disabledItem:@"Input permission: NOT granted — controls will do nothing"]];
+    [menu addItem:[self actionItem:@"Open Accessibility Settings…" action:@selector(openAccessibilitySettings:)]];
+    [menu addItem:[NSMenuItem separatorItem]];
+  }
 
   int port = readyPort.load();
   NSDictionary* status = [self fetchStatus];
@@ -269,6 +351,9 @@ void showErrorDialog(const std::string& log) {
   NSString* driverName = driver[@"name"] ?: @"";
   if (driverName.length > 0) {
     [menu addItem:[self disabledItem:[NSString stringWithFormat:@"Driver: %@", driverName]]];
+  }
+  if (self.accessibilityGranted) {
+    [menu addItem:[self disabledItem:@"Input permission: granted"]];
   }
 
   [menu addItem:[NSMenuItem separatorItem]];
@@ -335,6 +420,11 @@ void showErrorDialog(const std::string& log) {
   int port = readyPort.load();
   if (port <= 0) return;
   NSString* url = [NSString stringWithFormat:@"http://localhost:%d/", port];
+  [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:url]];
+}
+
+- (void)openAccessibilitySettings:(id)sender {
+  NSString* url = @"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility";
   [[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:url]];
 }
 
