@@ -59,7 +59,10 @@ export function useLayoutEditor(root: Ref<HTMLElement | null>) {
     event.preventDefault();
     measure();
     const targets = Object.entries(rects.value).map(([id, rect]) => ({ id: id as ControlId, rect }));
-    const id = pickControl(targets, { x: event.clientX, y: event.clientY });
+    const point = { x: event.clientX, y: event.clientY };
+    // Ghosts of hidden controls must not steal a tap from a visible control they overlap.
+    const visible = targets.filter((target) => !layout.value[target.id].hidden);
+    const id = pickControl(visible, point) ?? pickControl(targets, point);
     selected.value = id;
     const rect = id ? rects.value[id] : undefined;
     if (!id || !rect) return;

@@ -4,6 +4,8 @@ import PadEmblem from "../components/PadEmblem.vue";
 import { useConnectionStore } from "../stores/connection.js";
 import { useSettingsStore } from "../stores/settings.js";
 
+const emit = defineEmits<{ settings: [] }>();
+
 const connection = useConnectionStore();
 const settingsStore = useSettingsStore();
 
@@ -52,7 +54,11 @@ function submit(): void {
 <template>
   <section class="connect">
     <form class="card" novalidate @submit.prevent="submit">
-      <h1>Gamepad</h1>
+      <header>
+        <h1>Gamepad</h1>
+        <!-- Skins and the layout editor do not need a connection. -->
+        <button type="button" class="cancel" @click="emit('settings')">Settings</button>
+      </header>
       <div class="finder">
         <button
           type="button"
@@ -121,6 +127,11 @@ function submit(): void {
   border-radius: 16px;
   background: #151925;
   border: 1px solid #262c3d;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 h1 {
   margin: 0;

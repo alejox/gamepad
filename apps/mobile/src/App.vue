@@ -65,6 +65,6 @@ onBeforeUnmount(() => {
       @settings="openSettings"
       @edit-done="finishLayout"
     />
-    <ConnectView v-else />
+    <ConnectView v-else @settings="openSettings" />
   </main>
 </template>
