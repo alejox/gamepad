@@ -177,6 +177,37 @@ Vite listens on all interfaces. Open `http://<pc-ip>:5173` on the phone, rotate
 to landscape and connect. Mobile Chrome works fine; haptics fall back to
 `navigator.vibrate`.
 
+## Skins and layout editor
+
+The app ships eight skins (**Settings → Skin**). Every skin draws the same
+controls; a skin may hide or reposition some of them through its default
+layout. **Retro 8-bit** is a classic two-button pad: it shows the D-pad,
+Select, Start, B and A, and hides the sticks, shoulders, X and Y.
+
+To change a skin's layout, open **Settings → Edit layout** (Settings is
+reachable from the pad's gear button or from the connect screen, so pairing is
+not required):
+
+- **Tap** a control to select it; **drag** it to move it.
+- **− / +** resize it (50 %–200 %).
+- **Hide / Show** toggles it. Hidden controls appear as ghosts while editing
+  so they can be shown again; on the pad they take no input. Settings and
+  Disconnect can be moved but never hidden.
+- **Reset** restores the selected control; **Reset all** restores the current
+  skin (other skins keep their layout).
+- **Done** returns to Settings.
+
+Gamepad input is off while editing. Layouts are saved per skin on the phone
+with the rest of the settings; offsets are stored relative to the screen's
+short side, so they carry over to other screen sizes.
+
+For skin authors: colours live in `apps/mobile/src/styles/skins.css` as CSS
+variables per `[data-skin]`, with optional scoped rules for shapes. Which
+controls a skin hides by default is data in `SKIN_DEFAULT_LAYOUTS`
+(`apps/mobile/src/domain/layout.ts`). Layout overrides are applied with the
+CSS `translate` / `scale` properties, so skin rules remain free to use
+`transform`. A geometry template is in `docs/design/skin-template-2400x1080.svg`.
+
 ## Build the Android APK
 
 Install **JDK 21** (required by Capacitor 8's Gradle config) and Android

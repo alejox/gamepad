@@ -8,6 +8,12 @@
   - "approx": centre column measured from a live screenshot; its width is
     "auto" in CSS and depends on content (about 26 vmin).
 
+  These are the default positions. A skin may hide controls by default
+  (SKIN_DEFAULT_LAYOUTS in apps/mobile/src/domain/layout.ts; "retro8" hides
+  the sticks, L3/R3, shoulders, X and Y) or place them with scoped CSS, and
+  users can move, resize or hide any control per skin in the layout editor
+  (Settings > Edit layout). Artwork must not assume a control stays put.
+
   Hide or delete the "guides" layer before exporting artwork.
   Deliver the body background and each control as separate SVG/PNG
   (PNG at 2x the sizes below, transparent background), plus pressed states.
