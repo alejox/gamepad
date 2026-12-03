@@ -146,3 +146,15 @@ paired server after moving a stick or the D-pad.
 
 Parent review in a browser/device; then decide delivery (PR slicing) since the
 branch is over the ~400-line budget.
+
+## Parent check (2026-12-03)
+
+- `npm test -w @gamepad/mobile` re-run after L5 (104 passed) and L6.
+- Browser at 844x390, editor opened from the connect screen: Aurora matches
+  the reference arrangement; dragging the cross button persisted
+  `layouts.aurora.a = {dx:-0.1282, dy:0.2462}`; retro8 matches the reference
+  and shows its hidden controls ghosted in edit mode.
+- Debug APK built (`dist-apk/gamepad-debug.apk`, 4.2 MB). No phone attached,
+  so not installed.
+- Still unverified: touch dragging on a device, Android WebView rendering,
+  live input with a paired server after moving a stick or the D-pad.
