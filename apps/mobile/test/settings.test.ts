@@ -28,7 +28,7 @@ describe("parseStoredSettings", () => {
       mouseSensitivity: 2500,
       mapping: { buttons: { a: "j" }, leftStick: { up: "i", down: "k", left: "j", right: "l" } },
     };
-    expect(parseStoredSettings(JSON.stringify(stored))).toEqual(stored);
+    expect(parseStoredSettings(JSON.stringify(stored))).toEqual({ ...defaultSettings(), ...stored });
   });
 
   it("drops invalid fields individually", () => {

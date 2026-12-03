@@ -1,24 +1,8 @@
 import { DEFAULT_MAPPING, type KeyMapping, MOUSE_SENSITIVITY_RANGE, parseMapping } from "@gamepad/shared";
+import { LAYOUT_VERSION, type SkinLayouts, parseLayouts } from "./layout.js";
+import { type SkinId, isSkinId } from "./skins.js";
 
-export const SKINS = [
-  { id: "pro", name: "Pro", description: "Matte dotted black body, blue neon edge, colored face letters" },
-  { id: "neon", name: "Neon", description: "Carbon body, glossy black buttons, blue glow" },
-  { id: "retro8", name: "Retro 8-bit", description: "Light grey body, black d-pad, red round buttons" },
-  { id: "retro16", name: "Retro 16-bit", description: "Rounded grey body, four colored face buttons" },
-  { id: "green", name: "Green", description: "Dark green body, translucent buttons, colored letters" },
-  { id: "geo", name: "Geometric", description: "Matte black with geometric face glyphs" },
-  { id: "shapes", name: "Shapes", description: "White two-tone body, touch panel, colored shape buttons" },
-  { id: "midnight", name: "Midnight", description: "Matte midnight black, blue-lit touch panel, grey shape buttons" },
-] as const;
-
-export type SkinId = (typeof SKINS)[number]["id"];
-
-/** Skins whose face buttons show shape glyphs instead of letters. */
-const GLYPH_SKINS: ReadonlySet<SkinId> = new Set<SkinId>(["geo", "shapes", "midnight"]);
-
-export function usesFaceGlyphs(skin: SkinId): boolean {
-  return GLYPH_SKINS.has(skin);
-}
+export { SKINS, type SkinId, isSkinId, usesFaceGlyphs } from "./skins.js";
 
 export interface Settings {
   skin: SkinId;
@@ -28,6 +12,10 @@ export interface Settings {
   /** Cursor speed in px/s at full right-stick deflection (sent to the server). */
   mouseSensitivity: number;
   mapping: KeyMapping;
+  /** Version of the `layouts` shape below. */
+  layoutVersion: number;
+  /** Per-skin control overrides made in the layout editor. */
+  layouts: SkinLayouts;
 }
 
 export interface ServerAddress {
@@ -49,11 +37,9 @@ export function defaultSettings(): Settings {
     stickDeadzone: 0.08,
     mouseSensitivity: 1200,
     mapping: cloneMapping(DEFAULT_MAPPING),
+    layoutVersion: LAYOUT_VERSION,
+    layouts: {},
   };
-}
-
-export function isSkinId(value: unknown): value is SkinId {
-  return SKINS.some((skin) => skin.id === value);
 }
 
 function parseJson(raw: string | null): Record<string, unknown> | null {
@@ -80,6 +66,8 @@ export function parseStoredSettings(raw: string | null): Settings {
   if (inRange(stored.mouseSensitivity, MOUSE_SENSITIVITY_RANGE)) settings.mouseSensitivity = stored.mouseSensitivity;
   const mapping = parseMapping(stored.mapping);
   if (mapping) settings.mapping = mapping;
+  // Settings saved before the layout editor have no layouts; other versions are not understood.
+  if (stored.layoutVersion === LAYOUT_VERSION) settings.layouts = parseLayouts(stored.layouts);
   return settings;
 }
 
