@@ -216,6 +216,27 @@ button {
   border-radius: var(--face-radius);
   border: 2px solid currentColor;
 }
+/* Retro 8-bit preview: dark panel in a grey shell, two red buttons side by side. */
+.preview[data-skin="retro8"] {
+  border: solid #dcdcda;
+  border-width: 9px 6px 6px;
+  background: #2a2a2a;
+}
+.preview[data-skin="retro8"] .mini-dpad {
+  filter: drop-shadow(0 0 1px #b6b6b3) drop-shadow(0 0 1px #b6b6b3);
+}
+.preview[data-skin="retro8"] .mini-faces {
+  transform: none;
+  align-self: flex-end;
+  margin-bottom: 5px;
+  gap: 5px;
+}
+.preview[data-skin="retro8"] .mini-face {
+  border: 2px solid #dcdcde;
+}
+.preview[data-skin="retro8"] .mini-face:nth-child(-n + 2) {
+  display: none;
+}
 .skin-name {
   font-weight: 600;
 }

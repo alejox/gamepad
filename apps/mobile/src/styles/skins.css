@@ -1,7 +1,8 @@
 /*
  * Skins are sets of CSS custom properties selected by [data-skin] on <html>.
  * Components only read variables; they never know which skin is active.
- * A skin may add scoped rules for shapes variables cannot express (see "pro").
+ * A skin may add scoped rules for shapes variables cannot express (see "pro")
+ * and hide or move controls through its default layout (domain/layout.ts).
  * The base block is the "neon" skin and is re-declared on every [data-skin]
  * element, so previews nested in another skin get a complete variable set.
  */
@@ -47,37 +48,317 @@
   --knob-border: 2px solid #2aa8ff;
 }
 
+/*
+ * "Retro 8-bit": classic two-button pad. Original artwork drawn in CSS: a
+ * light grey shell around a dark panel, a black cross D-pad with embossed
+ * arrows and a concave hub, grey stripes down the centre with SELECT / START
+ * lettering over a light well of two pills, and red round B / A buttons in
+ * light square wells. Sticks, shoulders and X / Y are hidden by the skin's
+ * default layout (domain/layout.ts); the rules below still place them so they
+ * land somewhere sensible when the user shows them in the layout editor.
+ * Scoped rules only target the live pad; Settings previews use the variables.
+ */
 [data-skin="retro8"] {
-  --pad-bg: linear-gradient(180deg, #dedbd3 0%, #cdc9c0 100%);
-  --pad-fg: #2b2b2b;
-  --accent: #c8202a;
-  --font-label: ui-monospace, "Courier New", Menlo, monospace;
+  --r8-red: #e8413f;
+  --r8-stripe: #8f8f8a;
+  --r8-rim: #b6b6b3;
+  --r8-top: max(12vmin, env(safe-area-inset-top));
+  --r8-bottom: max(7vmin, env(safe-area-inset-bottom));
+  --r8-left: max(6vmin, env(safe-area-inset-left));
+  --r8-right: max(6vmin, env(safe-area-inset-right));
+  --pad-bg: linear-gradient(180deg, #e4e4e2 0%, #d6d6d4 100%);
+  --pad-fg: #5a5a58;
+  --accent: #e8413f;
+  --font-label: "Arial Black", "Segoe UI Black", "Helvetica Neue", Roboto, system-ui, sans-serif;
 
-  --btn-bg: #c8202a;
-  --btn-border: 3px solid #8e141b;
-  --btn-shadow: 0 3px 0 #6d0f15;
-  --btn-fg: #f4efe4;
-  --face-x-bg: #2b2b2b;
-  --face-y-bg: #2b2b2b;
+  --btn-bg: radial-gradient(circle at 42% 36%, #ff5f5a 0%, #ee4542 55%, #d63634 100%);
+  --btn-border: 0;
+  --btn-shadow: none;
+  --btn-fg: #e8413f;
 
-  --dpad-bg: #1b1b1b;
-  --dpad-fg: #6b6b6b;
-  --dpad-border: 2px solid #000;
-  --dpad-radius: 2px;
+  --dpad-bg: #3b3b3b;
+  --dpad-fg: #1c1c1c;
+  --dpad-border: 0.9vmin solid #0b0b0b;
+  --dpad-radius: 1.4vmin;
 
-  --shoulder-bg: #55555a;
-  --shoulder-fg: #f4efe4;
-  --shoulder-border: 2px solid #2b2b2b;
-  --shoulder-radius: 3px;
+  --shoulder-bg: linear-gradient(180deg, #9a9a95, #7f7f7a);
+  --shoulder-fg: #262626;
+  --shoulder-border: 0;
+  --shoulder-radius: 1.2vmin;
 
-  --small-bg: #55555a;
-  --small-fg: #f4efe4;
-  --small-border: 2px solid #2b2b2b;
+  --small-bg: linear-gradient(180deg, #4c4c4e, #343436);
+  --small-fg: #e4e4e2;
+  --small-border: 0;
 
-  --stick-base-bg: radial-gradient(circle, #b9b5ac 0%, #a8a49b 100%);
-  --stick-base-border: 3px solid #2b2b2b;
-  --knob-bg: #1b1b1b;
-  --knob-border: 2px solid #000;
+  --stick-base-bg: radial-gradient(circle, #0c0c0c 0%, #1c1c1c 70%, #2c2c2c 100%);
+  --stick-base-border: 0.6vmin solid #8f8f8a;
+  --knob-bg: radial-gradient(circle at 60% 66%, #8a8a8a 0%, #3b3b3b 30%, #0e0e0e 100%);
+  --knob-border: 0;
+}
+
+/* Shell and the dark panel inset in it. */
+[data-skin="retro8"] .gamepad {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: 1fr 58vmin 1fr;
+  gap: 0;
+  padding: var(--r8-top) var(--r8-right) var(--r8-bottom) var(--r8-left);
+  border-radius: 4.5vmin;
+  box-shadow: inset 0 -0.6vmin 0 rgb(0 0 0 / 12%), inset 0 0.4vmin 0 rgb(255 255 255 / 55%);
+}
+[data-skin="retro8"] .gamepad::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--r8-top) var(--r8-right) var(--r8-bottom) var(--r8-left);
+  border-radius: 1.4vmin;
+  background: linear-gradient(100deg, #3a3a3a 0%, #2a2a2a 45%, #1c1c1c 100%);
+  box-shadow: inset 0 0.5vmin 1vmin rgb(0 0 0 / 55%), 0 0.2vmin 0 rgb(255 255 255 / 60%);
+  pointer-events: none;
+}
+/* Small moulded tab on the top edge. */
+[data-skin="retro8"] .gamepad::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 1.6vmin;
+  left: 29%;
+  width: 12vmin;
+  height: 5vmin;
+  border-radius: 0.6vmin 0.6vmin 1.2vmin 1.2vmin;
+  background: #e9e9e7;
+  box-shadow: inset 0 -0.3vmin 0.4vmin rgb(0 0 0 / 22%), inset 0 0.2vmin 0 #fff;
+  pointer-events: none;
+}
+
+/* Sides: free placement inside the panel instead of the shared grid. */
+[data-skin="retro8"] .gamepad .side {
+  position: relative;
+  display: block;
+}
+[data-skin="retro8"] .gamepad .cluster {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+[data-skin="retro8"] .gamepad .shoulders {
+  position: absolute;
+  z-index: 1;
+  top: 2vmin;
+  left: 2vmin;
+}
+[data-skin="retro8"] .gamepad .right .shoulders {
+  left: auto;
+  right: 2vmin;
+}
+[data-skin="retro8"] .gamepad .shoulder {
+  width: 14vmin;
+  height: 8vmin;
+  font-size: 3vmin;
+  box-shadow: 0 0.3vmin 0.5vmin rgb(0 0 0 / 50%), inset 0 0.2vmin 0 rgb(255 255 255 / 25%);
+}
+[data-skin="retro8"] .gamepad .stick-wrap {
+  position: absolute;
+  right: 0;
+  bottom: 1vmin;
+}
+[data-skin="retro8"] .gamepad .right .stick-wrap {
+  top: 11vmin;
+  bottom: auto;
+}
+[data-skin="retro8"] .gamepad .stick {
+  width: 18vmin;
+  height: 18vmin;
+}
+
+/* D-pad: black cross with a light rim, embossed arrows and a concave hub. */
+[data-skin="retro8"] .gamepad .dpad {
+  position: absolute;
+  left: calc(50% - 23vmin);
+  top: calc(52% - 23vmin);
+  width: 46vmin;
+  height: 46vmin;
+  /* Chained zero-blur shadows dilate the cross into its light outer rim. */
+  filter: drop-shadow(0.8vmin 0 0 var(--r8-rim)) drop-shadow(-0.8vmin 0 0 var(--r8-rim))
+    drop-shadow(0 0.8vmin 0 var(--r8-rim)) drop-shadow(0 -0.8vmin 0 var(--r8-rim));
+}
+[data-skin="retro8"] .gamepad .dpad-arm {
+  font-size: 0;
+  box-shadow: inset 0 0 1.2vmin rgb(0 0 0 / 55%);
+}
+[data-skin="retro8"] .gamepad .dpad-arm span {
+  width: 48%;
+  height: 48%;
+  filter: drop-shadow(0 0.25vmin 0 #5e5e5e) drop-shadow(0 -0.25vmin 0 #121212);
+}
+[data-skin="retro8"] .gamepad .dpad-arm span::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #353535;
+  clip-path: polygon(50% 0, 100% 50%, 76% 50%, 76% 100%, 24% 100%, 24% 50%, 0 50%);
+}
+[data-skin="retro8"] .gamepad .dpad_right span::before {
+  transform: rotate(90deg);
+}
+[data-skin="retro8"] .gamepad .dpad_down span::before {
+  transform: rotate(180deg);
+}
+[data-skin="retro8"] .gamepad .dpad_left span::before {
+  transform: rotate(-90deg);
+}
+[data-skin="retro8"] .gamepad .dpad-arm.pressed {
+  filter: brightness(0.72);
+}
+[data-skin="retro8"] .gamepad .dpad-hub::after {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 62% 68%, #a6a6a6 0%, #505050 20%, #141414 58%, #000 100%);
+  box-shadow: 0 0 0 0.3vmin #2c2c2c;
+}
+
+/*
+ * Centre: four grey stripes (the first and last run off the panel edge) drawn
+ * as one background; the light well in the fourth slot is the menu itself.
+ */
+[data-skin="retro8"] .gamepad .center {
+  position: relative;
+  display: block;
+  padding: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 81' preserveAspectRatio='none'%3E%3Cg fill='%238f8f8a'%3E%3Crect y='-3' width='58' height='13.8' rx='2.2'/%3E%3Crect y='15.6' width='58' height='10.8' rx='2.2'/%3E%3Crect y='31.4' width='58' height='10.8' rx='2.2'/%3E%3Crect y='70.8' width='58' height='14' rx='2.2'/%3E%3C/g%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+}
+[data-skin="retro8"] .gamepad .menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 57.8%;
+  height: 23.5%;
+  align-items: center;
+  justify-content: center;
+  gap: 6.5vmin;
+  border-radius: 1.6vmin;
+  border: 1.2vmin solid #ededee;
+  background: linear-gradient(180deg, #cfcfd2 0%, #dcdcde 100%);
+  box-shadow: inset 0 0.5vmin 0.9vmin rgb(0 0 0 / 38%), 0 0.3vmin 0.5vmin rgb(0 0 0 / 45%);
+}
+[data-skin="retro8"] .gamepad .menu .small {
+  position: relative;
+  min-width: 0;
+  width: 16.5vmin;
+  height: 6vmin;
+  padding: 0;
+  font-size: 0;
+  box-shadow: 0 0.35vmin 0.5vmin rgb(0 0 0 / 50%), inset 0 0.2vmin 0 rgb(255 255 255 / 14%);
+}
+/* SELECT / START: red lettering printed on the stripe above each pill. */
+[data-skin="retro8"] .gamepad .menu .small::before {
+  content: attr(aria-label);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 14.6vmin);
+  translate: -50% 0;
+  transform: scaleX(1.2);
+  font-size: 3.6vmin;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--r8-red);
+}
+
+/* Status and tools: small, on the shell's top edge, out of the way. */
+[data-skin="retro8"] .gamepad .status {
+  position: absolute;
+  left: 0.5vmin;
+  top: -9.6vmin;
+  height: 7vmin;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 2.6vmin;
+  font-weight: 600;
+}
+[data-skin="retro8"] .gamepad .tools {
+  position: absolute;
+  right: 0;
+  top: -10.4vmin;
+  gap: 1.6vmin;
+}
+[data-skin="retro8"] .gamepad .tool {
+  width: 8.6vmin;
+  height: 8.6vmin;
+  background: #cdcdcb;
+  color: #5a5a58;
+  border: 1px solid #b4b4b2;
+}
+[data-skin="retro8"] .gamepad .tool:focus-visible {
+  outline: 2px solid var(--r8-red);
+  outline-offset: 2px;
+}
+
+/* Face buttons: a red round cap inside a light square well, letter below. */
+[data-skin="retro8"] .gamepad .faces {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  justify-self: stretch;
+}
+[data-skin="retro8"] .gamepad .face {
+  inset: auto;
+  width: 21vmin;
+  height: 21vmin;
+  border-radius: 1.6vmin;
+  border: 0.5vmin solid #eeeeef;
+  background: linear-gradient(160deg, #dcdcde 0%, #c5c5c8 100%);
+  box-shadow: 0 0.35vmin 0.6vmin rgb(0 0 0 / 55%), inset 0 0 0 0.25vmin #a6a6a9;
+  color: var(--r8-red);
+  font-size: 4.4vmin;
+}
+[data-skin="retro8"] .gamepad .face::before {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  box-shadow: 0 0 0 0.45vmin #40302f, 0.3vmin 0.6vmin 0.9vmin rgb(0 0 0 / 45%);
+  transition: transform 60ms ease-out, filter 60ms ease-out;
+}
+/* Only the cap moves when pressed; the well stays put. */
+[data-skin="retro8"] .gamepad .face.pressed {
+  transform: none;
+  filter: none;
+}
+[data-skin="retro8"] .gamepad .face.pressed::before {
+  transform: scale(0.93);
+  filter: brightness(0.78);
+}
+[data-skin="retro8"] .gamepad .face .letter {
+  position: absolute;
+  top: calc(100% + 1.9vmin);
+  right: 0.6vmin;
+  line-height: 1;
+  font-weight: 900;
+  transform: scaleX(1.2);
+  transform-origin: right center;
+}
+/* B left of A, low on the panel; X / Y (hidden by default) sit above them. */
+[data-skin="retro8"] .gamepad .face-b,
+[data-skin="retro8"] .gamepad .face-x {
+  left: calc(50% - 25vmin);
+}
+[data-skin="retro8"] .gamepad .face-a,
+[data-skin="retro8"] .gamepad .face-y {
+  left: calc(50% + 1.3vmin);
+}
+[data-skin="retro8"] .gamepad .face-b,
+[data-skin="retro8"] .gamepad .face-a {
+  top: 58.3%;
+}
+[data-skin="retro8"] .gamepad .face-x,
+[data-skin="retro8"] .gamepad .face-y {
+  top: 16%;
 }
 
 [data-skin="retro16"] {

@@ -1,7 +1,7 @@
 export const SKINS = [
   { id: "pro", name: "Pro", description: "Matte dotted black body, blue neon edge, colored face letters" },
   { id: "neon", name: "Neon", description: "Carbon body, glossy black buttons, blue glow" },
-  { id: "retro8", name: "Retro 8-bit", description: "Light grey body, black d-pad, red round buttons" },
+  { id: "retro8", name: "Retro 8-bit", description: "Classic two-button pad: grey shell, dark panel, cross d-pad, red B and A" },
   { id: "retro16", name: "Retro 16-bit", description: "Rounded grey body, four colored face buttons" },
   { id: "green", name: "Green", description: "Dark green body, translucent buttons, colored letters" },
   { id: "geo", name: "Geometric", description: "Matte black with geometric face glyphs" },
