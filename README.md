@@ -45,9 +45,16 @@ You need an **Apple Silicon Mac (arm64)**. Intel Macs are not supported. You do
    if you trust this release. If macOS still blocks it, use **System Settings →
    Privacy & Security → Open Anyway** for AlejoxGamepad. A **“damaged”** warning
    is not expected: download the latest release instead of an older package.
-3. Open **System Settings → Privacy & Security → Accessibility**, enable
-   **AlejoxGamepad** (add it from Applications with **+** if needed), then quit
-   and reopen it. This permission is required for keyboard/mouse emulation.
+3. Keyboard/mouse emulation needs the Accessibility permission. On first
+   launch macOS asks for it; otherwise open **System Settings → Privacy &
+   Security → Accessibility** and enable **AlejoxGamepad** (add it from
+   Applications with **+** if needed). The menu shows **Input permission:
+   granted** or **NOT granted — controls will do nothing**, with a ⚠︎ next to
+   the menu bar icon and an **Open Accessibility Settings…** shortcut while it
+   is missing. Once granted, the host restarts itself (the PIN changes). After
+   installing a new version the old grant no longer applies even if the switch
+   still looks on: remove AlejoxGamepad from the list with **−** and add it
+   again.
 4. Launch **AlejoxGamepad** from Applications. A gamepad icon appears in the
    menu bar (top-right). Click it to see the PC addresses, PIN and
    Keyboard / mouse driver; click an address or the PIN to copy it. A phone

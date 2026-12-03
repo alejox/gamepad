@@ -80,3 +80,28 @@ Local verification on arm64:
 - Manual launch: the log contains `GAMEPAD_READY 17531`, `/status` returns the
   full JSON, and the process stays alive. The menu bar rendering itself is
   visual and remains for the user to confirm on their Mac.
+
+## Follow-up: Accessibility permission check (`fix/macos-accessibility-check`)
+
+Without the Accessibility permission macOS drops the emulated input silently,
+and every ad-hoc signed rebuild invalidates an earlier grant while the switch
+in System Settings still looks enabled. The launcher now:
+
+- logs `Accessibility: granted` / `Accessibility: not granted` to the host log
+  at startup and, when not trusted, calls `AXIsProcessTrustedWithOptions` with
+  the prompt option once so macOS registers the app bundle;
+- shows **Input permission: granted** or **Input permission: NOT granted —
+  controls will do nothing** plus **Open Accessibility Settings…** in the menu,
+  and a ⚠︎ title and tooltip on the status item while not granted;
+- re-checks every 2 s while not granted and on every menu open; on the
+  not granted → granted transition it terminates the Node child and starts a
+  new one (`Accessibility: granted, restarting the server` in the log).
+
+The restart is a conservative choice: whether `CGEventPost` from the already
+running child starts working after the grant was not measured, because that
+needs a real permission change on the machine. A restart regenerates the PIN.
+
+Verification: `clang++ -Werror` compile and `npm run package:macos` (DMG
+VALID); `npm test -w @gamepad/server` 267 passed. The launcher has no test
+harness, so there is no RED/GREEN evidence; menu rendering, the system prompt
+and the restart on grant remain for manual confirmation.
