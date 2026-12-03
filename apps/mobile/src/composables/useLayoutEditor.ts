@@ -8,7 +8,7 @@ import {
   resolveLayout,
   setControlLayout,
 } from "../domain/layout.js";
-import { type Rect, dragOffset, pickControl, stepScale } from "../domain/layoutEditor.js";
+import { type Rect, dragOffset, fitOffset, pickControl, scaleRect, stepScale } from "../domain/layoutEditor.js";
 import { useSettingsStore } from "../stores/settings.js";
 
 interface Drag {
@@ -92,7 +92,15 @@ export function useLayoutEditor(root: Ref<HTMLElement | null>) {
   }
 
   function resize(direction: 1 | -1): void {
-    if (selected.value && selectedLayout.value) patch(selected.value, { scale: stepScale(selectedLayout.value.scale, direction) });
+    const id = selected.value;
+    const current = selectedLayout.value;
+    if (!id || !current) return;
+    const scale = stepScale(current.scale, direction);
+    measure();
+    const rect = rects.value[id];
+    // A control grown next to an edge would end up partly off screen: pull it back in.
+    const offset = rect && scale > current.scale ? fitOffset(current, scaleRect(rect, scale / current.scale), viewport.value) : {};
+    patch(id, { scale, ...offset });
   }
 
   function toggleHidden(): void {

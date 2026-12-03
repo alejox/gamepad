@@ -48,6 +48,32 @@ export function dragOffset(start: { dx: number; dy: number }, travel: Point, cen
   return { dx: start.dx + (x - center.x) / short, dy: start.dy + (y - center.y) / short };
 }
 
+/** Top-left corner that keeps a box on screen; a box larger than the screen is centred on that axis. */
+export function clampBox(origin: Point, size: Size, viewport: Size): Point {
+  const fit = (start: number, length: number, limit: number): number =>
+    length >= limit ? (limit - length) / 2 : clamp(start, 0, limit - length);
+  return { x: fit(origin.x, size.width, viewport.width), y: fit(origin.y, size.height, viewport.height) };
+}
+
+/** The rect a control takes once it is scaled by `factor` around its centre. */
+export function scaleRect(rect: Rect, factor: number): Rect {
+  const width = rect.width * factor;
+  const height = rect.height * factor;
+  return { left: rect.left - (width - rect.width) / 2, top: rect.top - (height - rect.height) / 2, width, height };
+}
+
+/** Stored offset that brings a control drawn at `rect` back on screen (used after it grows). */
+export function fitOffset(offset: { dx: number; dy: number }, rect: Rect, viewport: Size): { dx: number; dy: number } {
+  const short = Math.min(viewport.width, viewport.height);
+  const target = clampBox({ x: rect.left, y: rect.top }, rect, viewport);
+  if (target.x === rect.left && target.y === rect.top) return { dx: offset.dx, dy: offset.dy };
+  return { dx: offset.dx + (target.x - rect.left) / short, dy: offset.dy + (target.y - rect.top) / short };
+}
+
+export function rectsOverlap(a: Rect, b: Rect): boolean {
+  return a.left < b.left + b.width && b.left < a.left + a.width && a.top < b.top + b.height && b.top < a.top + a.height;
+}
+
 export function stepScale(scale: number, direction: 1 | -1): number {
   const next = Math.round((scale + direction * SCALE_STEP) * 10) / 10;
   return clamp(next, LAYOUT_LIMITS.scale.min, LAYOUT_LIMITS.scale.max);

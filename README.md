@@ -191,13 +191,16 @@ reachable from the pad's gear button or from the connect screen, so pairing is
 not required):
 
 - **Tap** a control to select it; **drag** it to move it.
-- **− / +** resize it (50 %–200 %).
+- **− / +** resize it (50 %–200 %). A control grown next to a screen edge is
+  nudged back so it stays fully on screen.
 - **Hide / Show** toggles it. Hidden controls appear as ghosts while editing
   so they can be shown again; on the pad they take no input. Settings and
   Disconnect can be moved but never hidden.
 - **Reset** restores the selected control; **Reset all** restores the current
   skin (other skins keep their layout).
 - **Done** returns to Settings.
+- The toolbar docks on the side away from the selection; **drag its dotted
+  handle** to park it anywhere when it covers something you want to reach.
 
 Gamepad input is off while editing. Layouts are saved per skin on the phone
 with the rest of the settings; offsets are stored relative to the screen's

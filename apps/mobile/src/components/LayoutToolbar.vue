@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { LAYOUT_LIMITS } from "../domain/layout.js";
+import { type Point, type Rect, clampBox, rectsOverlap } from "../domain/layoutEditor.js";
 
 const props = defineProps<{
   /** Name of the selected control, or null when nothing is selected. */
@@ -8,7 +9,10 @@ const props = defineProps<{
   scale: number;
   hidden: boolean;
   canHide: boolean;
+  /** Side the toolbar docks to until the user drags it somewhere else. */
   placement: "top" | "bottom";
+  /** The selected control's box; the toolbar never stays on top of it. */
+  avoid: Rect | null;
 }>();
 
 const emit = defineEmits<{
@@ -26,6 +30,52 @@ watch(
   () => (confirming.value = false),
 );
 
+/**
+ * Docked by default; dragging the handle parks the toolbar anywhere on screen,
+ * so it can be moved off whatever it covers (status, gear, power...).
+ */
+const bar = ref<HTMLElement | null>(null);
+const parked = ref<Point | null>(null);
+let grab: { pointerId: number; origin: Point; start: Point } | null = null;
+
+const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
+const parkedStyle = computed(() =>
+  parked.value ? { left: `${parked.value.x}px`, top: `${parked.value.y}px`, bottom: "auto", translate: "none" } : undefined,
+);
+
+function onGrab(event: PointerEvent): void {
+  if (grab || !bar.value) return;
+  const box = bar.value.getBoundingClientRect();
+  grab = { pointerId: event.pointerId, origin: { x: event.clientX, y: event.clientY }, start: { x: box.left, y: box.top } };
+  try {
+    (event.currentTarget as Element).setPointerCapture(event.pointerId);
+  } catch {
+    // Synthetic pointers cannot be captured.
+  }
+}
+
+function onGrabMove(event: PointerEvent): void {
+  if (!grab || event.pointerId !== grab.pointerId || !bar.value) return;
+  const origin = { x: grab.start.x + event.clientX - grab.origin.x, y: grab.start.y + event.clientY - grab.origin.y };
+  parked.value = clampBox(origin, bar.value.getBoundingClientRect(), viewport());
+}
+
+function onGrabEnd(event: PointerEvent): void {
+  if (grab && event.pointerId === grab.pointerId) grab = null;
+}
+
+// A parked toolbar goes back to its dock rather than cover the selection, and
+// stays on screen when its width changes with the selection.
+watch(
+  () => props.avoid,
+  (avoid) => {
+    if (!parked.value || !bar.value || grab) return;
+    const box = bar.value.getBoundingClientRect();
+    parked.value = avoid && rectsOverlap(box, avoid) ? null : clampBox(parked.value, box, viewport());
+  },
+  { flush: "post" },
+);
+
 function confirmReset(): void {
   confirming.value = false;
   emit("resetSkin");
@@ -33,7 +83,16 @@ function confirmReset(): void {
 </script>
 
 <template>
-  <div class="layout-toolbar" :class="placement" role="toolbar" aria-label="Layout editor">
+  <div ref="bar" class="layout-toolbar" :class="placement" :style="parkedStyle" role="toolbar" aria-label="Layout editor">
+    <span
+      class="grip"
+      title="Drag to move the toolbar"
+      aria-hidden="true"
+      @pointerdown.prevent="onGrab"
+      @pointermove="onGrabMove"
+      @pointerup="onGrabEnd"
+      @pointercancel="onGrabEnd"
+    />
     <template v-if="confirming">
       <span class="name">Reset this skin's layout?</span>
       <button type="button" class="danger" @click="confirmReset">Reset</button>
@@ -78,6 +137,16 @@ function confirmReset(): void {
 }
 .bottom {
   bottom: max(8px, env(safe-area-inset-bottom));
+}
+/* Drag handle: two columns of dots. */
+.grip {
+  align-self: stretch;
+  width: 22px;
+  min-height: 34px;
+  border-radius: 6px;
+  background: radial-gradient(circle, #9aa3b8 0 1.5px, transparent 2px) center / 8px 8px;
+  cursor: grab;
+  touch-action: none;
 }
 .name {
   padding: 0 6px;

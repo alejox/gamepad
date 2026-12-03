@@ -41,6 +41,7 @@ const outline = computed(() => {
       :hidden="selectedLayout?.hidden ?? false"
       :can-hide="selectedCanHide"
       :placement="placement"
+      :avoid="selectedRect"
       @pointerdown.stop
       @resize="editor.resize"
       @toggle-hidden="editor.toggleHidden"
