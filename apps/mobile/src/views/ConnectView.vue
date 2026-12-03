@@ -116,7 +116,8 @@ function submit(): void {
   height: 100%;
   display: grid;
   place-items: center;
-  padding: 12px;
+  /* The bottom keeps clear of the ad banner (0 when no banner is shown). */
+  padding: 12px 12px calc(12px + var(--ad-banner-height, 0px));
   overflow-y: auto;
 }
 .card {

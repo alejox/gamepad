@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from "vue";
+import { useAds } from "./composables/useAds.js";
+import { adPlacement, currentScreen } from "./domain/ads.js";
 import { useConnectionStore } from "./stores/connection.js";
 import { useSettingsStore } from "./stores/settings.js";
 import ConnectView from "./views/ConnectView.vue";
@@ -12,6 +14,20 @@ const showSettings = ref(false);
 /** Layout editing shows the pad even without a connection. */
 const editingLayout = ref(false);
 const showPad = computed(() => connection.status === "paired" || connection.reconnecting);
+
+// Banner ads only on the Connect and Settings screens, never next to the controls.
+useAds(
+  computed(() =>
+    adPlacement(
+      currentScreen({
+        showSettings: showSettings.value,
+        editingLayout: editingLayout.value,
+        paired: connection.status === "paired",
+        reconnecting: connection.reconnecting,
+      }),
+    ),
+  ),
+);
 
 watchEffect(() => {
   document.documentElement.dataset.skin = settingsStore.settings.skin;

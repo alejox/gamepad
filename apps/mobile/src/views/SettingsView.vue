@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { BUTTON_IDS, type ButtonId, DIRECTIONS, type Direction, KEY_NAMES, MOUSE_SENSITIVITY_RANGE } from "@gamepad/shared";
+import { ref } from "vue";
+import { adsSupported, openPrivacyOptions } from "../composables/useAds.js";
 import { DEADZONE_RANGE, SKINS } from "../domain/settings.js";
 import { useSettingsStore } from "../stores/settings.js";
 
@@ -38,6 +40,16 @@ function setStickKey(direction: Direction, event: Event): void {
 
 function numberFrom(event: Event): number {
   return Number((event.target as HTMLInputElement).value);
+}
+
+// Ads (and their privacy options) only exist in the native app.
+const showPrivacy = adsSupported();
+const privacyNote = ref("");
+
+async function privacyOptions(): Promise<void> {
+  privacyNote.value = "";
+  const opened = await openPrivacyOptions();
+  if (!opened) privacyNote.value = "No privacy options are available for your region right now.";
 }
 </script>
 
@@ -124,6 +136,15 @@ function numberFrom(event: Event): number {
       </label>
     </div>
 
+    <template v-if="showPrivacy">
+      <h2>Privacy</h2>
+      <div class="row">
+        <span>Ads <small>Review or change your ad consent choice</small></span>
+        <button type="button" @click="privacyOptions">Privacy options</button>
+      </div>
+      <p v-if="privacyNote" class="note" role="status">{{ privacyNote }}</p>
+    </template>
+
     <footer>
       <button type="button" @click="store.resetDefaults()">Reset to defaults</button>
     </footer>
@@ -135,7 +156,9 @@ function numberFrom(event: Event): number {
   height: 100%;
   overflow-y: auto;
   touch-action: pan-y;
-  padding: 12px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left));
+  /* The bottom keeps clear of the ad banner (0 when no banner is shown). */
+  padding: 12px max(16px, env(safe-area-inset-right)) calc(24px + var(--ad-banner-height, 0px))
+    max(16px, env(safe-area-inset-left));
   background: #10131b;
   color: #e8ecf4;
 }
@@ -283,6 +306,11 @@ select {
   border-radius: 8px;
   padding: 5px 8px;
   min-width: 120px;
+}
+.note {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: #9aa3b8;
 }
 footer {
   margin-top: 20px;
