@@ -52,7 +52,7 @@ Out:
       commit builds: the adapter imports the plugin).
 - [x] A3 Docs: privacy policy, Play listing and data safety, README.
       Commit `192c9a1`.
-- [ ] A4 Checks and signed AAB. Checks done (below); the signed
+- [x] A4 Checks and signed AAB. Checks done (below); the signed
       `bundleRelease` is built by the parent and is still pending.
 
 Route: delegated writer (multi-file, non-trivial). Forecast ~350 authored
@@ -150,3 +150,36 @@ Parent builds the signed bundle; the owner creates the AdMob account, fills
 
 - Engram mirror `odd/admob-ads/tasks`: PENDING (Engram writes fail in this
   session: host session already ended).
+
+## Parent check (2026-12-03)
+
+- `npm test -w @gamepad/mobile` re-run: 10 files, 129 tests passed.
+- Risk tier (`gentle-ai review assess --base-ref main --committed-only`): high.
+  RDD is off, so no native review; an independent read-only verifier checked
+  the diff against the installed plugin 8.5.1 types and Android source.
+  Verdict: pass with follow-ups, no blocking defect.
+- Signed bundle: `bundleRelease` built, `jarsigner -verify` → "jar verified",
+  9.8 MB. It carries the AdMob TEST app id (Gradle warning printed), so it is
+  not an upload candidate and was not copied to `dist-apk/`.
+- Debug APK copied to `dist-apk/gamepad-1.1.0-debug.apk` for a device check.
+
+Open follow-ups from the verifier (low severity, not fixed):
+- After a failed banner load the native view is destroyed while `visible`
+  stays true; the banner is only recreated after a pad round trip.
+- A failed `requestConsentInfo` means no ads for that session.
+- A consent form already loading can appear over the pad after an
+  auto-reconnect (the banner itself is re-checked).
+- `build.gradle` reads only `.env.local` and no inline comments; Vite also
+  reads `.env*`, so the two ids can diverge.
+- Only the exact string `true` forces test ads.
+
+Not verified (needs a phone): app launch with the SDK, banner display, the
+reserved bottom space with a gesture bar (no `env(safe-area-inset-bottom)` is
+added), consent and privacy-options forms, behaviour with no network. With no
+consent message published in AdMob, UMP may error and no ad would show.
+
+## Next step
+
+Owner: create the AdMob account, register the app, put both ids in
+`apps/mobile/.env.local`, publish a consent message. Then device check, rebuild
+the signed bundle and upload version 1.1.0 (versionCode 2).
