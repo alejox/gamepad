@@ -179,10 +179,12 @@ to landscape and connect. Mobile Chrome works fine; haptics fall back to
 
 ## Skins and layout editor
 
-The app ships eight skins (**Settings → Skin**). Every skin draws the same
+The app ships nine skins (**Settings → Skin**). Every skin draws the same
 controls; a skin may hide or reposition some of them through its default
 layout. **Retro 8-bit** is a classic two-button pad: it shows the D-pad,
-Select, Start, B and A, and hides the sticks, shoulders, X and Y.
+Select, Start, B and A, and hides the sticks, shoulders, X and Y. **Aurora**
+(white grips, dark body, blue light line) uses an asymmetric arrangement: the
+left stick sits above the D-pad and the face buttons above the right stick.
 
 To change a skin's layout, open **Settings → Edit layout** (Settings is
 reachable from the pad's gear button or from the connect screen, so pairing is

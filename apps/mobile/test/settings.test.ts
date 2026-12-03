@@ -38,8 +38,18 @@ describe("parseStoredSettings", () => {
     expect(restored).toEqual(defaultSettings());
   });
 
-  it("offers eight skins with pro first", () => {
-    expect(SKINS.map((skin) => skin.id)).toEqual(["pro", "neon", "retro8", "retro16", "green", "geo", "shapes", "midnight"]);
+  it("offers nine skins with pro first", () => {
+    expect(SKINS.map((skin) => skin.id)).toEqual([
+      "pro",
+      "neon",
+      "retro8",
+      "retro16",
+      "green",
+      "geo",
+      "shapes",
+      "midnight",
+      "aurora",
+    ]);
   });
 
   it("restores the shapes skin", () => {
@@ -50,8 +60,12 @@ describe("parseStoredSettings", () => {
     expect(parseStoredSettings(JSON.stringify({ skin: "midnight" })).skin).toBe("midnight");
   });
 
+  it("restores the aurora skin", () => {
+    expect(parseStoredSettings(JSON.stringify({ skin: "aurora" })).skin).toBe("aurora");
+  });
+
   it("draws face glyphs only for the glyph skins", () => {
-    expect(SKINS.filter((skin) => usesFaceGlyphs(skin.id)).map((skin) => skin.id)).toEqual(["geo", "shapes", "midnight"]);
+    expect(SKINS.filter((skin) => usesFaceGlyphs(skin.id)).map((skin) => skin.id)).toEqual(["geo", "shapes", "midnight", "aurora"]);
   });
 });
 

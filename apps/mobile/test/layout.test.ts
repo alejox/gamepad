@@ -120,6 +120,14 @@ describe("parseLayouts", () => {
     expect(parsed).toEqual({ pro: { a: { dx: 0.1 }, x: { hidden: true } } });
   });
 
+  it("keeps overrides for the aurora skin, which shows every control by default", () => {
+    const layout = resolveLayout("aurora", {});
+    for (const id of CONTROL_IDS) expect(layout[id]).toEqual(DEFAULT_CONTROL_LAYOUT);
+    expect(parseLayouts({ aurora: { l3: { hidden: true }, dpad: { dx: 0.1 } } })).toEqual({
+      aurora: { l3: { hidden: true }, dpad: { dx: 0.1 } },
+    });
+  });
+
   it("clamps out-of-range numbers and refuses to hide the tools", () => {
     const parsed = parseLayouts({ pro: { a: { scale: 9, dx: -40 }, settings: { hidden: true }, disconnect: { hidden: true, dy: 0.1 } } });
     expect(parsed).toEqual({
