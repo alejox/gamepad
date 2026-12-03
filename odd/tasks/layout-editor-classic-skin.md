@@ -60,6 +60,9 @@ Out:
 - [x] L4 `retro8` rebuilt to the reference + its default layout + settings
       preview.
 - [x] L5 Docs: README section, skin template note.
+- [x] L6 Ninth skin `aurora` from a second reference (asymmetric default
+      arrangement) + editor fixes: grown controls stay on screen, movable
+      toolbar.
 
 Route: delegated writer (multi-file, non-trivial). Forecast ~900–1200 authored
 lines; delivery strategy ask-on-risk, decided when a PR is requested.
@@ -99,6 +102,34 @@ Route for every task: delegated writer (multi-file, non-trivial).
   Settings preview and description. No runnable RED (CSS); compared against
   the reference in a browser at 800x360, and `pro` checked unchanged.
 - L5 `d3bda3d` — README "Skins and layout editor", note in the skin template.
+
+- L6 `6d2d57b` (skin), `54c75e4` (editor fixes). Route: delegated writer.
+  - Skin: `aurora` in `SKINS` after `midnight` and in the glyph skins; scoped
+    rules in `skins.css`. The arrangement is CSS placement (each control
+    absolute against the nearest screen edge, in vmin), not
+    `SKIN_DEFAULT_LAYOUTS`, so "Reset all" returns to it and overrides apply
+    on top. Grips are one inline SVG per side (mirrored); gradient layers
+    close the notch between them, so the art holds from 16:9 to 20:9+.
+    L3 / R3 kept visible as small pills (L3 above the left stick, R3 under
+    the right one). Settings preview uses the skin's variables only.
+  - Editor: `clampBox`, `scaleRect`, `fitOffset`, `rectsOverlap` in
+    `domain/layoutEditor.ts`. `+` now re-fits the offset so the whole grown
+    control stays on screen (scaling keeps the centre, so a centre-only clamp
+    would have been a no-op). The toolbar has a drag handle; a parked toolbar
+    re-docks when the newly selected control lies under it.
+  - RED: `npm test -w @gamepad/mobile` → 3 files failed, 13 tests failed
+    (skin list / glyph skins / aurora restore / aurora layouts dropped,
+    `clampBox is not a function` etc.). GREEN: 9 files, 115 tests passed.
+    CSS and the toolbar drag have no runnable RED.
+  - Browser (vite, 844x390 and 693x390): compared with the reference; pressed
+    states forced with the `.pressed` class; L2 grown to 130 % stayed at the
+    corner (stored `dx` adjusted); toolbar dragged, re-docked on overlap;
+    "Reset all" emptied the stored layout; `retro8` and `pro` unchanged.
+  - Checks (repo root): `npm run typecheck` exit 0; `npm test` passed (shared
+    58, mobile 115, server 267); `npm run build` built.
+  - Not verified: real device / WebView, live input with a paired server,
+    screens narrower than 16:9 (the D-pad and right stick wells would touch),
+    side safe-area insets (the art is full-bleed).
 
 Final checks (repo root): `npm run typecheck` exit 0; `npm test` all passed
 (shared 58, mobile 104, server 267 tests);
