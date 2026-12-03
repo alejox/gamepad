@@ -3,7 +3,7 @@ import { BUTTON_IDS, type ButtonId, DIRECTIONS, type Direction, KEY_NAMES, MOUSE
 import { DEADZONE_RANGE, SKINS } from "../domain/settings.js";
 import { useSettingsStore } from "../stores/settings.js";
 
-const emit = defineEmits<{ close: [] }>();
+const emit = defineEmits<{ close: []; editLayout: [] }>();
 const store = useSettingsStore();
 
 const BUTTON_LABELS: Record<ButtonId, string> = {
@@ -72,6 +72,11 @@ function numberFrom(event: Event): number {
         <span class="skin-name">{{ skin.name }}</span>
         <span class="skin-desc">{{ skin.description }}</span>
       </button>
+    </div>
+
+    <div class="row">
+      <span>Layout <small>Move, resize or hide the controls of this skin</small></span>
+      <button type="button" @click="emit('editLayout')">Edit layout</button>
     </div>
 
     <h2>Feel</h2>

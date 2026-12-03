@@ -9,6 +9,8 @@ import SettingsView from "./views/SettingsView.vue";
 const connection = useConnectionStore();
 const settingsStore = useSettingsStore();
 const showSettings = ref(false);
+/** Layout editing shows the pad even without a connection. */
+const editingLayout = ref(false);
 const showPad = computed(() => connection.status === "paired" || connection.reconnecting);
 
 watchEffect(() => {
@@ -29,6 +31,18 @@ function openSettings(): void {
   showSettings.value = true;
 }
 
+function editLayout(): void {
+  releaseInput();
+  showSettings.value = false;
+  editingLayout.value = true;
+}
+
+/** The editor is opened from Settings, so it returns there. */
+function finishLayout(): void {
+  editingLayout.value = false;
+  showSettings.value = true;
+}
+
 onMounted(() => {
   window.addEventListener("blur", releaseInput);
   window.addEventListener("pagehide", releaseInput);
@@ -43,8 +57,14 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="app" @contextmenu.prevent>
-    <SettingsView v-if="showSettings" @close="showSettings = false" />
-    <GamepadView v-else-if="showPad" :glyphs="settingsStore.settings.skin === 'geo'" @settings="openSettings" />
+    <SettingsView v-if="showSettings" @close="showSettings = false" @edit-layout="editLayout" />
+    <GamepadView
+      v-else-if="showPad || editingLayout"
+      :glyphs="settingsStore.settings.skin === 'geo'"
+      :editing="editingLayout"
+      @settings="openSettings"
+      @edit-done="finishLayout"
+    />
     <ConnectView v-else />
   </main>
 </template>

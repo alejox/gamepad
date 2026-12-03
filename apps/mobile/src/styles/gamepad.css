@@ -33,6 +33,10 @@
   visibility: hidden;
   pointer-events: none;
 }
+/* Edit mode shows hidden controls as ghosts. */
+.layout-ghost {
+  opacity: 0.35;
+}
 
 .side {
   display: grid;

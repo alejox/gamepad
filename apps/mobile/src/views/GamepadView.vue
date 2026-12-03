@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type { ButtonId, StickId } from "@gamepad/shared";
-import { computed, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { tapFeedback } from "../adapters/haptics.js";
 import DPad from "../components/DPad.vue";
 import FaceLabel from "../components/FaceLabel.vue";
+import LayoutEditor from "../components/LayoutEditor.vue";
 import PadEmblem from "../components/PadEmblem.vue";
 import PadButton from "../components/PadButton.vue";
 import VirtualStick from "../components/VirtualStick.vue";
@@ -13,8 +14,10 @@ import type { Vector } from "../domain/stick.js";
 import { useConnectionStore } from "../stores/connection.js";
 import { useSettingsStore } from "../stores/settings.js";
 
-const props = withDefaults(defineProps<{ glyphs?: boolean }>(), { glyphs: false });
-const emit = defineEmits<{ settings: [] }>();
+const props = withDefaults(defineProps<{ glyphs?: boolean; editing?: boolean }>(), { glyphs: false, editing: false });
+const emit = defineEmits<{ settings: []; editDone: [] }>();
+
+const padRoot = ref<HTMLElement | null>(null);
 
 const connection = useConnectionStore();
 const settingsStore = useSettingsStore();
@@ -61,7 +64,8 @@ function control(id: ControlId) {
   const state = layout.value[id];
   return {
     "data-control": id,
-    class: { "layout-hidden": state.hidden },
+    // While editing, hidden controls stay visible as ghosts so they can be shown again.
+    class: { "layout-hidden": state.hidden && !props.editing, "layout-ghost": state.hidden && props.editing },
     style: layoutStyle(state),
   };
 }
@@ -72,8 +76,8 @@ watch(hiddenIds, () => connection.releaseAll());
 </script>
 
 <template>
-  <section class="gamepad no-select">
-    <div class="side left">
+  <section ref="padRoot" class="gamepad no-select" :class="{ editing }">
+    <div class="side left" :inert="editing || undefined">
       <div class="shoulders">
         <PadButton v-bind="control('l2')" class="shoulder trigger" label="L2" :reset-key="resetKey" @change="onButton('l2', $event)" />
         <PadButton v-bind="control('l1')" class="shoulder bumper" label="L1" :reset-key="resetKey" @change="onButton('l1', $event)" />
@@ -93,7 +97,7 @@ watch(hiddenIds, () => connection.releaseAll());
       </div>
     </div>
 
-    <div class="center">
+    <div class="center" :inert="editing || undefined">
       <div v-bind="control('status')" class="status">
         <span class="dot" :class="{ ok: paired }" :aria-label="paired ? 'Connected' : 'Not connected'" />
         <span class="latency">{{ statusText }}</span>
@@ -131,7 +135,7 @@ watch(hiddenIds, () => connection.releaseAll());
       </div>
     </div>
 
-    <div class="side right">
+    <div class="side right" :inert="editing || undefined">
       <div class="shoulders">
         <PadButton v-bind="control('r1')" class="shoulder bumper" label="R1" :reset-key="resetKey" @change="onButton('r1', $event)" />
         <PadButton v-bind="control('r2')" class="shoulder trigger" label="R2" :reset-key="resetKey" @change="onButton('r2', $event)" />
@@ -163,5 +167,7 @@ watch(hiddenIds, () => connection.releaseAll());
         </div>
       </div>
     </div>
+
+    <LayoutEditor v-if="editing" :root="padRoot" @done="emit('editDone')" />
   </section>
 </template>
