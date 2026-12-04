@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { BUTTON_IDS, type ButtonId, DIRECTIONS, type Direction, KEY_NAMES, MOUSE_SENSITIVITY_RANGE } from "@gamepad/shared";
 import { ref } from "vue";
-import { adsSupported, openPrivacyOptions } from "../composables/useAds.js";
+import { adLog, adsSupported, adsTesting, openPrivacyOptions } from "../composables/useAds.js";
 import { DEADZONE_RANGE, SKINS } from "../domain/settings.js";
 import { useSettingsStore } from "../stores/settings.js";
 
@@ -143,6 +143,8 @@ async function privacyOptions(): Promise<void> {
         <button type="button" @click="privacyOptions">Privacy options</button>
       </div>
       <p v-if="privacyNote" class="note" role="status">{{ privacyNote }}</p>
+      <pre v-if="adsTesting" class="note" style="white-space: pre-wrap; text-align: left; font-size: 11px">Ads status (test build)
+{{ adLog.length ? adLog.join("\n") : "no ad events yet" }}</pre>
     </template>
 
     <footer>

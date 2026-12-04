@@ -34,6 +34,7 @@ export function useAds(placement: Ref<AdPlacement>): void {
 
   async function start(): Promise<boolean> {
     if (!listening) {
+      if (config.testing) await ads.logBannerEvents();
       // Ignore late size events of a banner that should no longer be visible.
       listening = await ads.onBannerHeight((height) => setInset(wanted() ? height : 0));
     }
@@ -89,4 +90,7 @@ export function useAds(placement: Ref<AdPlacement>): void {
 }
 
 export const adsSupported = ads.adsSupported;
+/** Test builds show recent ad events in Settings. */
+export const adLog = ads.adLog;
+export const adsTesting = resolveAdConfig(import.meta.env).testing;
 export const openPrivacyOptions = ads.openPrivacyOptions;

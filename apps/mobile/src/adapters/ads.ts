@@ -1,4 +1,5 @@
 import { Capacitor } from "@capacitor/core";
+import { ref } from "vue";
 import type { AdConfig } from "../domain/ads.js";
 
 /**
@@ -14,13 +15,23 @@ export function adsSupported(): boolean {
   return Capacitor.isNativePlatform();
 }
 
+/** Recent ad events, newest last. Shown in Settings by test builds only. */
+export const adLog = ref<string[]>([]);
+
+export function logAd(entry: string): void {
+  adLog.value = [...adLog.value, entry].slice(-14);
+}
+
 /** Runs one plugin call; resolves to `fallback` on the web or on any failure. */
 async function attempt<T>(label: string, fallback: T, call: (admob: AdMobModule) => Promise<T>): Promise<T> {
   if (!adsSupported()) return fallback;
   try {
-    return await call(await import("@capacitor-community/admob"));
+    const result = await call(await import("@capacitor-community/admob"));
+    logAd(`${label}: ok`);
+    return result;
   } catch (error) {
     console.debug(`[ads] ${label} failed`, error);
+    logAd(`${label}: FAILED ${error instanceof Error ? error.message : String(error)}`);
     return fallback;
   }
 }
@@ -59,6 +70,20 @@ export function initializeAds(): Promise<boolean> {
 export function onBannerHeight(listener: (height: number) => void): Promise<boolean> {
   return attempt("addListener", false, async ({ AdMob, BannerAdPluginEvents }) => {
     await AdMob.addListener(BannerAdPluginEvents.SizeChanged, (size) => listener(size.height));
+    return true;
+  });
+}
+
+/** Logs banner load results so a missing banner can be explained on screen. */
+export function logBannerEvents(): Promise<boolean> {
+  return attempt("logBannerEvents", false, async ({ AdMob, BannerAdPluginEvents }) => {
+    await AdMob.addListener(BannerAdPluginEvents.Loaded, () => logAd("banner loaded"));
+    await AdMob.addListener(BannerAdPluginEvents.FailedToLoad, (error) =>
+      logAd(`banner FAILED to load: ${error.code} ${error.message}`),
+    );
+    await AdMob.addListener(BannerAdPluginEvents.SizeChanged, (size) =>
+      logAd(`banner size ${size.width}x${size.height}`),
+    );
     return true;
   });
 }
