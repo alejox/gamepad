@@ -183,3 +183,24 @@ consent message published in AdMob, UMP may error and no ad would show.
 Owner: create the AdMob account, register the app, put both ids in
 `apps/mobile/.env.local`, publish a consent message. Then device check, rebuild
 the signed bundle and upload version 1.1.0 (versionCode 2).
+
+## Device check (2026-12-03, SM-G780G, Android 13, USB adb)
+
+- First runs showed no banner. Logs: consent returned `NOT_REQUIRED`,
+  `canRequestAds: true`; `initialize` and `showBanner` resolved; the request
+  never reached Google because the owner's Wi-Fi DNS blocks ad hosts
+  (`googleads.g.doubleclick.net` resolves to 127.0.0.1 on the phone and
+  0.0.0.0 on the Mac). Not an app defect. A consent workaround tried on a
+  wrong hypothesis was reverted.
+- On mobile data the test banner loaded (`banner size 722x54`,
+  `bannerAdLoaded`). Screenshots: on Connect the Connect button stays above
+  the banner after scrolling; on Settings the last button ("Reset to
+  defaults") stays above it. The verifier's safe-area doubt did not show on
+  this phone (3-button navigation bar, not a gesture bar).
+- Added an "Ads status (test build)" log in Settings (test builds only) to
+  explain a missing banner without adb.
+- App display name changed to "Stream Gamepad" at the owner's request
+  (launcher label, web title, Connect heading, store documents). The package
+  id `com.alejox.gamepad` and the host program name are unchanged.
+- Still not verified on device: banner hidden on the pad and in the layout
+  editor, consent and privacy-options forms, a gesture-bar phone.
