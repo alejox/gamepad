@@ -202,5 +202,9 @@ the signed bundle and upload version 1.1.0 (versionCode 2).
 - App display name changed to "Stream Gamepad" at the owner's request
   (launcher label, web title, Connect heading, store documents). The package
   id `com.alejox.gamepad` and the host program name are unchanged.
-- Still not verified on device: banner hidden on the pad and in the layout
-  editor, consent and privacy-options forms, a gesture-bar phone.
+- Layout editor (driven over adb, renamed build 1.1.0): opening Settings →
+  Edit layout called `hideBanner` and the pad drew full screen with no banner;
+  Done called `resumeBanner` and the banner returned on Settings.
+- Still not verified on device: banner hidden on the paired pad (same
+  placement rule as the editor, covered by unit tests), consent and
+  privacy-options forms, a gesture-bar phone.
