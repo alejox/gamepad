@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "com.alejox.gamepad",
-  appName: "Gamepad",
+  appName: "Stream Gamepad",
   webDir: "dist",
   server: {
     // Serve the app from http://localhost so the WebView may open plain

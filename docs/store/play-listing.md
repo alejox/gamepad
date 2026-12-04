@@ -34,7 +34,7 @@ the real ids first (see "AdMob setup" below).
 
 ## 3. Play Console steps
 
-1. Create app → name "Gamepad for PC", default language, App, Free.
+1. Create app → name "Stream Gamepad", default language, App, Free.
 2. Accept Play App Signing (Google keeps the app signing key; the key above
    is only the upload key).
 3. Fill in "App content": privacy policy URL, ads (**Yes, contains ads**), app access (all
@@ -84,14 +84,14 @@ reason "Advertising or marketing" (the manifest includes the
 
 ### English (en-US)
 
-**App name (30):** Gamepad for PC
+**App name (30):** Stream Gamepad
 
 **Short description (80):**
 Turn your phone into a Wi-Fi controller for your computer.
 
 **Full description:**
 
-Gamepad turns your Android phone into a game controller for your computer
+Stream Gamepad turns your Android phone into a game controller for your computer
 over your home Wi-Fi. No cables, no extra hardware.
 
 REQUIRES THE FREE HOST PROGRAM on your computer (Windows, macOS or Linux).
@@ -123,14 +123,14 @@ Note: the connection is local and unencrypted; use it on networks you trust.
 
 ### Español (es-419)
 
-**Nombre (30):** Gamepad para PC
+**Nombre (30):** Stream Gamepad
 
 **Descripción breve (80):**
 Convierte tu teléfono en un control Wi-Fi para tu computadora.
 
 **Descripción completa:**
 
-Gamepad convierte tu teléfono Android en un control de juegos para tu
+Stream Gamepad convierte tu teléfono Android en un control de juegos para tu
 computadora a través del Wi-Fi de tu casa. Sin cables ni hardware adicional.
 
 REQUIERE EL PROGRAMA GRATUITO en tu computadora (Windows, macOS o Linux).

@@ -55,7 +55,7 @@ function submit(): void {
   <section class="connect">
     <form class="card" novalidate @submit.prevent="submit">
       <header>
-        <h1>Gamepad</h1>
+        <h1>Stream Gamepad</h1>
         <!-- Skins and the layout editor do not need a connection. -->
         <button type="button" class="cancel" @click="emit('settings')">Settings</button>
       </header>

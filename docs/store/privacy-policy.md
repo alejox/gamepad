@@ -1,8 +1,8 @@
-# Privacy Policy — Gamepad
+# Privacy Policy — Stream Gamepad
 
 _Last updated: 3 December 2026_
 
-Gamepad turns an Android phone into a game controller for a computer on the
+Stream Gamepad turns an Android phone into a game controller for a computer on the
 same local network. It works together with the AlejoxGamepad host program
 that you install on your own computer.
 
