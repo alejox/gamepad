@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <!-- Stream Gamepad app icon. Full square icon (legacy launcher and the 512 px store icon). -->
+  <rect width="108" height="108" fill="#0b0c0f"/>
+  <defs>
+    <radialGradient id="well" cx="50%" cy="40%" r="60%">
+      <stop offset="0" stop-color="#1d2028"/>
+      <stop offset="0.7" stop-color="#0b0c0f"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="0.9"/>
+    </filter>
+  </defs>
+  <g transform="translate(54 54) scale(1.38) translate(-54 -54)">
+    <circle cx="54" cy="54" r="29" fill="none" stroke="#3d8bff" stroke-width="3.2" opacity="0.7" filter="url(#glow)"/>
+    <circle cx="54" cy="54" r="29" fill="url(#well)" stroke="#3d8bff" stroke-width="1.6"/>
+    <g transform="translate(35.6 39.9) scale(1.15)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+      <g stroke="#3d8bff" stroke-width="2.2" opacity="0.55" filter="url(#soft)">
+        <path d="M9.5 5h13c3.8 0 6.2 2.8 7.2 7.6l.9 4.6c.6 3-2.4 4.6-4.4 2.6L22.6 16H9.4l-3.6 3.8c-2 2-5 .4-4.4-2.6l.9-4.6C3.3 7.8 5.7 5 9.5 5Z"/>
+      </g>
+      <g stroke="#9cc6ff" stroke-width="1.5">
+        <path d="M9.5 5h13c3.8 0 6.2 2.8 7.2 7.6l.9 4.6c.6 3-2.4 4.6-4.4 2.6L22.6 16H9.4l-3.6 3.8c-2 2-5 .4-4.4-2.6l.9-4.6C3.3 7.8 5.7 5 9.5 5Z"/>
+        <path d="M8.5 9.4v5.2M5.9 12h5.2"/>
+        <circle cx="22.2" cy="10.6" r="1.1"/>
+        <circle cx="25.4" cy="13.4" r="1.1"/>
+      </g>
+    </g>
+  </g>
+</svg>
