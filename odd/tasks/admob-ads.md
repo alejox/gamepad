@@ -208,3 +208,21 @@ the signed bundle and upload version 1.1.0 (versionCode 2).
 - Still not verified on device: banner hidden on the paired pad (same
   placement rule as the editor, covered by unit tests), consent and
   privacy-options forms, a gesture-bar phone.
+
+## Icon and paired-pad check (2026-12-09, SM-G780G over USB)
+
+- Launcher icon built from the app's own emblem (`docs/design/app-icon*.svg`,
+  commit `e2664cc`, branch `feat/app-icon`): adaptive foreground + dark
+  background, legacy square and round PNGs, 512 px store icon in
+  `docs/store/graphics/icon-512.png`. Seen in the Samsung app drawer.
+- Debug build installed with `VITE_ADMOB_TEST_ADS=true` (confirmed inside the
+  APK), because `.env.local` now holds the owner's real ids.
+- Paired pad, against a dry-run host on port 7540 reached through
+  `adb reverse` (phone and Mac were on different subnets, so Wi-Fi pairing
+  was not possible): the pad drew full screen with no banner; touches on
+  cross, D-pad right, left stick up, right stick and triangle logged
+  `space`, `right`, `w`, mouse moves and `f`; disconnect released all keys.
+- Signed bundle rebuilt with the icon and the real ids (`jar verified`,
+  no test-ads flag): `dist-apk/stream-gamepad-1.1.0-release.aab`.
+- Still not verified: consent and privacy-options forms, a gesture-bar phone,
+  pairing over Wi-Fi with this build, real ads.
