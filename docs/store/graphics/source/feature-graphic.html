@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1024px;height:500px;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#fff;
+background:radial-gradient(ellipse 60% 80% at 74% 55%,rgba(61,139,255,.28),transparent 70%),radial-gradient(ellipse 40% 60% at 8% 10%,rgba(61,139,255,.14),transparent 70%),#0b0c0f}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(156,198,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(156,198,255,.05) 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(ellipse at 70% 50%,#000 30%,transparent 75%)}
+.left{position:absolute;left:64px;top:0;bottom:0;width:430px;display:flex;flex-direction:column;justify-content:center}
+.icon{width:96px;height:96px;border-radius:24px;overflow:hidden;box-shadow:0 0 40px rgba(61,139,255,.35)}
+h1{margin-top:26px;font-size:54px;font-weight:800;letter-spacing:-1.5px;line-height:1}
+h1 span{color:#9cc6ff}
+p{margin-top:16px;font-size:25px;font-weight:500;color:#c9d6ea;line-height:1.3}
+.pills{margin-top:22px;display:flex;gap:10px}
+.pill{font-size:15px;font-weight:700;padding:8px 14px;border-radius:999px;border:1px solid rgba(61,139,255,.6);color:#9cc6ff;background:rgba(61,139,255,.1)}
+svg.scene{position:absolute;right:30px;top:40px}
+</style></head><body><div class="grid"></div>
+<div class="left">
+  <div class="icon"><img src="../../../design/app-icon.svg" width="96" height="96"></div>
+  <h1>Stream <span>Gamepad</span></h1>
+  <p>Tu teléfono es el control<br>de tu computador</p>
+  <div class="pills"><span class="pill">Por Wi-Fi</span><span class="pill">Sin cables</span><span class="pill">Windows · macOS</span></div>
+</div>
+<svg class="scene" width="500" height="420" viewBox="0 0 500 420">
+  <defs>
+    <filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161a24"/><stop offset="1" stop-color="#0d0f15"/></linearGradient>
+  </defs>
+  <!-- Monitor -->
+  <g transform="translate(250 10)">
+    <rect x="0" y="0" width="220" height="140" rx="12" fill="#11141b" stroke="#2b3240" stroke-width="3"/>
+    <rect x="10" y="10" width="200" height="120" rx="6" fill="url(#scr)"/>
+    <path d="M30 110 L80 70 L110 92 L150 50 L190 110 Z" fill="#1d3a66"/>
+    <circle cx="160" cy="38" r="10" fill="#3d8bff" opacity=".8"/>
+    <rect x="95" y="140" width="30" height="22" fill="#2b3240"/><rect x="70" y="160" width="80" height="8" rx="4" fill="#2b3240"/>
+  </g>
+  <!-- Wi-Fi -->
+  <g transform="translate(150 196) rotate(40)" fill="none" stroke="#3d8bff" stroke-linecap="round">
+    <path d="M-14 0 a14 14 0 0 1 28 0" stroke-width="5"/>
+    <path d="M-30 0 a30 30 0 0 1 60 0" stroke-width="5" opacity=".7"/>
+    <path d="M-46 0 a46 46 0 0 1 92 0" stroke-width="5" opacity=".4"/>
+  </g>
+  <!-- Phone glow -->
+  <rect x="20" y="215" width="440" height="190" rx="34" fill="#3d8bff" opacity=".35" filter="url(#g)"/>
+  <!-- Phone -->
+  <rect x="20" y="215" width="440" height="190" rx="34" fill="#0e1016" stroke="#3d8bff" stroke-width="3"/>
+  <rect x="36" y="229" width="408" height="162" rx="22" fill="url(#scr)"/><circle cx="28" cy="310" r="3" fill="#2b3240"/>
+  <!-- shoulders -->
+  <rect x="60" y="238" width="80" height="14" rx="7" fill="#1f2533" stroke="#9cc6ff" stroke-width="1.5"/>
+  <rect x="340" y="238" width="80" height="14" rx="7" fill="#1f2533" stroke="#9cc6ff" stroke-width="1.5"/>
+  <!-- d-pad -->
+  <g transform="translate(100 302)" fill="#1f2533" stroke="#9cc6ff" stroke-width="2">
+    <path d="M-10 -34 h20 v24 h24 v20 h-24 v24 h-20 v-24 h-24 v-20 h24 Z"/>
+  </g>
+  <!-- left stick -->
+  <circle cx="180" cy="355" r="24" fill="#151923" stroke="#3d8bff" stroke-width="2"/><circle cx="184" cy="351" r="13" fill="#2a3346" stroke="#9cc6ff" stroke-width="2"/>
+  <!-- right stick -->
+  <circle cx="300" cy="355" r="24" fill="#151923" stroke="#3d8bff" stroke-width="2"/><circle cx="296" cy="358" r="13" fill="#2a3346" stroke="#9cc6ff" stroke-width="2"/>
+  <!-- start/select -->
+  <rect x="218" y="292" width="18" height="8" rx="4" fill="#3a4357"/><rect x="246" y="292" width="18" height="8" rx="4" fill="#3a4357"/>
+  <!-- face buttons (generic colours, no console symbols) -->
+  <g transform="translate(380 302)" stroke="#0b0c0f" stroke-width="2">
+    <circle cx="0" cy="-26" r="13" fill="#3d8bff"/><circle cx="26" cy="0" r="13" fill="#9cc6ff"/>
+    <circle cx="0" cy="26" r="13" fill="#3d8bff"/><circle cx="-26" cy="0" r="13" fill="#9cc6ff"/>
+  </g>
+</svg>
+</body></html>

@@ -191,7 +191,7 @@ test device in AdMob.
 ## 7. Graphics checklist
 
 - App icon 512×512 PNG.
-- Feature graphic 1024×500.
+- Feature graphic 1024×500: `docs/store/graphics/feature-graphic-1024x500.png` (source: `graphics/source/feature-graphic.html`, rendered in Chromium at 1024×500).
 - At least 2 phone screenshots (landscape, 16:9 or 20:9).
 - Do not use third-party console names or logos in texts or graphics.
 
