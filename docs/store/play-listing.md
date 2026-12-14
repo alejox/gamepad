@@ -192,7 +192,7 @@ test device in AdMob.
 
 - App icon 512×512 PNG.
 - Feature graphic 1024×500: `docs/store/graphics/feature-graphic-1024x500.png` (source: `graphics/source/feature-graphic.html`, rendered in Chromium at 1024×500).
-- At least 2 phone screenshots (landscape, 16:9 or 20:9).
+- At least 2 phone screenshots (landscape, 16:9 or 20:9): `docs/store/graphics/screenshots/` has 5 at 1920×1080 (Pro and Neon skins, Connect, Settings, layout editor), captured from the app running in Chromium.
 - Do not use third-party console names or logos in texts or graphics.
 
 ## 8. Known review risks
